@@ -228,7 +228,7 @@ const Q=[
 ];
 function split(n,w){const s=w.reduce((a,b)=>a+b),x=w.map(v=>v*n/s),r=x.map(Math.floor);
   x.map((v,i)=>[v-r[i],i]).sort((a,b)=>b[0]-a[0]).slice(0,n-r.reduce((a,b)=>a+b)).forEach(p=>r[p[1]]++);return r}
-const KEY="opros-v2";
+const KEY="opros-v3-402";
 let mine=[];
 try{const v=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(v))mine=v.filter(d=>d&&Array.isArray(d.a))}catch(e){}
 const $=id=>document.getElementById(id);
@@ -283,7 +283,6 @@ $("form").onchange=progress;
 $("form").onsubmit=e=>{e.preventDefault();
   const f=new FormData(e.target),sc=f.get("sch").trim(),c=f.get("cls"),lt=f.get("lt").trim().toUpperCase(),nm=f.get("nm").trim();
   if(!sc||!c){$("msg").textContent="Напишите школу и выберите класс.";return}
-  if(!localStorage.getItem(KEY))mine=[];
   mine.push({s:sc,c,lt,n:nm,a:Q.map((_,i)=>+f.get("q"+i))});
   try{localStorage.setItem(KEY,JSON.stringify(mine))}catch(x){}
   e.target.reset();progress();$("msg").textContent=`Спасибо${nm?", "+nm:""}! Ваш ответ учтён.`};
