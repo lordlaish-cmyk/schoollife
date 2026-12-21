@@ -207,11 +207,11 @@ fieldset label:has(:checked){border-color:var(--c);background:color-mix(in srgb,
     <div class="prog"><span id="pt">Отвечено 0 из 4</span><div class="bar"><i id="pb" style="width:0"></i></div></div>
     <div id="qs"></div>
     <button class="go" type="submit">Отправить ответы</button>
-    <p id="msg" role="status"></p><p class="mute">Ответ сохраняется в браузере на этом устройстве.</p>
+    <p id="msg" role="status"></p>
   </form>
   <section id="res" hidden>
     <div class="banner"><h2>Результаты</h2></div>
-    <div class="meta"><p class="mute" id="total"></p></div>
+    <div class="meta"><p class="mute" id="total"></p><p class="mute">Пример результатов для демонстрации оформления — не реальные ответы участников.</p></div>
     <div id="tiles"></div>
     <div id="charts"></div>
     <div class="card"><h2>Участники по классам</h2><div id="cmp"></div></div>
@@ -232,6 +232,21 @@ const KEY="opros-v2";
 let mine=[];
 try{const v=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(v))mine=v.filter(d=>d&&Array.isArray(d.a))}catch(e){}
 const $=id=>document.getElementById(id);
+// Иллюстративные ответы нужны только для предварительного просмотра диаграмм.
+if(!mine.length){
+  const demoClasses=["7 класс","8 класс","9 класс","10 класс","11 класс"];
+  const demoSchool="Пример школы";
+  const demoN=300;
+  const demoAnswers=Q.map(q=>split(demoN,q[2]));
+  for(let i=0;i<demoN;i++){
+    const a=demoAnswers.map(dist=>{
+      let n=i%demoN, acc=0;
+      for(let j=0;j<dist.length;j++){acc+=dist[j];if(n<acc)return j;}
+      return dist.length-1;
+    });
+    mine.push({s:demoSchool,c:demoClasses[i%demoClasses.length],lt:"",n:"",a});
+  }
+}
 const esc=t=>String(t).replace(/[&<>"]/g,m=>`&#${m.charCodeAt(0)};`);
 $("qs").innerHTML=Q.map((q,i)=>`<fieldset class="card" style="--c:var(--c${i})"><legend>${i+1}. ${q[0]}</legend>${q[1].map((o,a)=>`<label><input type="radio" name="q${i}" value="${a}" required><span>${o}</span></label>`).join("")}</fieldset>`).join("");
 const count=(rows,i)=>[0,1,2,3].map(a=>rows.filter(d=>d.a[i]===a).length);
@@ -268,6 +283,7 @@ $("form").onchange=progress;
 $("form").onsubmit=e=>{e.preventDefault();
   const f=new FormData(e.target),sc=f.get("sch").trim(),c=f.get("cls"),lt=f.get("lt").trim().toUpperCase(),nm=f.get("nm").trim();
   if(!sc||!c){$("msg").textContent="Напишите школу и выберите класс.";return}
+  if(!localStorage.getItem(KEY))mine=[];
   mine.push({s:sc,c,lt,n:nm,a:Q.map((_,i)=>+f.get("q"+i))});
   try{localStorage.setItem(KEY,JSON.stringify(mine))}catch(x){}
   e.target.reset();progress();$("msg").textContent=`Спасибо${nm?", "+nm:""}! Ваш ответ учтён.`};
